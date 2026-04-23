@@ -1,0 +1,86 @@
+-- Auto Lucky Block Script (Universal + GUI)
+
+local player = game.Players.LocalPlayer
+local rs = game:GetService("ReplicatedStorage")
+
+-- AUTO DETECT REMOTES
+local autoBuyEvent, collectEvent, upgradeEvent
+
+for _,v in pairs(rs:GetDescendants()) do
+    if v:IsA("RemoteEvent") then
+        local name = v.Name:lower()
+
+        if name:find("buy") then
+            autoBuyEvent = v
+        elseif name:find("collect") or name:find("cash") then
+            collectEvent = v
+        elseif name:find("upgrade") or name:find("lucky") then
+            upgradeEvent = v
+        end
+    end
+end
+
+-- STATE
+getgenv().AutoBuy = false
+getgenv().AutoCollect = false
+getgenv().AutoUpgrade = false
+
+-- GUI
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "LuckyBlockGUI"
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,220,0,160)
+frame.Position = UDim2.new(0,20,0,200)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.Active = true
+frame.Draggable = true
+
+local function makeBtn(text, y, func)
+    local b = Instance.new("TextButton", frame)
+    b.Size = UDim2.new(0,200,0,30)
+    b.Position = UDim2.new(0,10,0,y)
+    b.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    b.TextColor3 = Color3.new(1,1,1)
+
+    local state = false
+    b.Text = text.." : OFF"
+
+    b.MouseButton1Click:Connect(function()
+        state = not state
+        b.Text = text.." : "..(state and "ON" or "OFF")
+        func(state)
+    end)
+end
+
+makeBtn("Auto Buy", 10, function(v) getgenv().AutoBuy = v end)
+makeBtn("Auto Collect", 50, function(v) getgenv().AutoCollect = v end)
+makeBtn("Auto Upgrade", 90, function(v) getgenv().AutoUpgrade = v end)
+
+-- LOOP
+task.spawn(function()
+    while true do
+        if getgenv().AutoBuy and autoBuyEvent then
+            pcall(function() autoBuyEvent:FireServer() end)
+        end
+        task.wait(2)
+    end
+end)
+
+task.spawn(function()
+    while true do
+        if getgenv().AutoCollect and collectEvent then
+            pcall(function() collectEvent:FireServer() end)
+        end
+        task.wait(1)
+    end
+end)
+
+task.spawn(function()
+    while true do
+        if getgenv().AutoUpgrade and upgradeEvent then
+            pcall(function() upgradeEvent:FireServer() end)
+        end
+        task.wait(0.5)
+    end
+end)script.lua
